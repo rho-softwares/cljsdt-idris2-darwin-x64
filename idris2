@@ -1,0 +1,24 @@
+#!/bin/sh
+# cljsdt's Idris 2 0.8.0 on Chez Scheme 10.4.1, relocatable: everything is
+# found next to this file. Chez runs the compiler directly (its #! line names
+# the folder it was built in); its binary from its lib folder, as npm keeps
+# no symlinks (Chez's bin/ holds only links to it).
+set -e
+# Follow symlinks by hand: BSD readlink may lack -f.
+SELF=$0
+while [ -L "$SELF" ]; do
+  TARGET=$(readlink "$SELF")
+  case $TARGET in
+    /*) SELF=$TARGET ;;
+    *) SELF=$(dirname "$SELF")/$TARGET ;;
+  esac
+done
+DIR=$(CDPATH='' cd -- "$(dirname "$SELF")" && pwd -P)
+APP="$DIR/idris/bin/idris2_app"
+LIB="$(echo "$DIR"/chez/lib/csv*/*/)"
+export SCHEMEHEAPDIRS="$LIB"
+export DYLD_LIBRARY_PATH="$APP:$DYLD_LIBRARY_PATH"
+export IDRIS2_INC_SRC="$APP"
+export IDRIS2_PREFIX="$DIR/idris"
+export CHEZ="${LIB}scheme"
+exec "${LIB}scheme" --program "$APP/idris2.so" "$@"

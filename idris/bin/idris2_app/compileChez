@@ -1,0 +1,1 @@
+(parameterize ([optimize-level 3] [compile-file-message #f]) (compile-program "/Users/runner/work/cljsdt-dev/cljsdt-dev/.build/idris2-package/idris-src/build/exec/idris2_app/idris2.ss"))
